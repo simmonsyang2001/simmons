@@ -1,0 +1,144 @@
+-- ============================================================================
+-- Social Media HQ — 数据库结构（第一阶段）
+-- 使用方法：复制本文件全部内容，到 Supabase 控制台 SQL Editor 粘贴运行。
+-- 设计说明（非技术）：
+--   每张表就像 Excel 的一个 sheet；表之间的"关系"靠 id 字段串起来。
+--   下面用 enum（枚举）把"状态"固定成有限选项，防止以后手误写成乱七八糟的值。
+-- ============================================================================
+
+-- ---------------------------------------------------------------------------
+-- 1) 枚举类型（固定可选值）
+-- ---------------------------------------------------------------------------
+
+-- 账号类型：WORK / PERSONAL（All 是筛选视图，不存表里）
+CREATE TYPE account_type AS ENUM ('WORK', 'PERSONAL');
+
+-- 平台：小红书 / Instagram / TikTok
+CREATE TYPE platform_type AS ENUM ('xiaohongshu', 'instagram', 'tiktok');
+
+-- 内容状态流水线（你定义的 10 个阶段）
+CREATE TYPE content_status AS ENUM (
+  'idea',          -- 灵感
+  'planned',       -- 已规划
+  'research',      -- 调研
+  'preparation',   -- 准备
+  'shooting',      -- 拍摄
+  'editing',       -- 剪辑
+  'copywriting',   -- 文案
+  'review',        -- 审核
+  'scheduled',     -- 已排期
+  'posted'         -- 已发布
+);
+
+-- 任务状态（5 种，Waiting 需要填等待原因）
+CREATE TYPE task_status AS ENUM (
+  'todo',          -- 待办（我还没做）
+  'in_progress',   -- 进行中
+  'waiting',       -- 等待中（在等商家/主管/素材等外部信息）
+  'review',        -- 待审核
+  'done'           -- 已完成
+);
+
+-- ---------------------------------------------------------------------------
+-- 2) accounts 表（你管理的两个账号）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS accounts (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  type        account_type NOT NULL,            -- WORK / PERSONAL
+  name        text NOT NULL,                     -- 展示名，如 "Burwood Chinatown"
+  note        text,                              -- 备注（可选）
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- 3) platforms 表（每个账号挂哪些平台）
+--    一个账号可以挂多个平台，所以单独成表，和 accounts 是一对多关系。
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS platforms (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  account_id  uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  type        platform_type NOT NULL,           -- 小红书/Instagram/TikTok
+  handle      text,                              -- 该平台上的账号名/主页（可选）
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (account_id, type)                      -- 同一账号同一平台只挂一次
+);
+
+-- ---------------------------------------------------------------------------
+-- 4) contents 表（你要发的每条内容，走 10 状态流水线）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS contents (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  account_id    uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  title         text NOT NULL,                    -- 内容标题/主题
+  body          text,                             -- 详细描述/想法（可选）
+  platform      platform_type,                    -- 目标平台（可空，表示还没定）
+  status        content_status NOT NULL DEFAULT 'idea',
+  scheduled_for timestamptz,                      -- 计划发布时间（排期后填）
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- 5) tasks 表（关联内容的任务，5 状态，Waiting 带原因）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tasks (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_id      uuid REFERENCES contents(id) ON DELETE SET NULL, -- 可独立存在，也可挂在某条内容下
+  account_id      uuid REFERENCES accounts(id) ON DELETE SET NULL,  -- 用于账号筛选
+  title           text NOT NULL,
+  status          task_status NOT NULL DEFAULT 'todo',
+  waiting_reason  text,                            -- 仅当 status='waiting' 时有意义：为什么在等
+  due_date        date,                            -- 截止日（可选）
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- 6) materials 表（每条内容的素材检查清单）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS materials (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_id  uuid NOT NULL REFERENCES contents(id) ON DELETE CASCADE,
+  label       text NOT NULL,                       -- 素材项，如 "拍摄设备""商家素材"
+  checked     boolean NOT NULL DEFAULT false,       -- 是否就绪
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- 7) calendar_events 表（日历上的发布计划）
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS calendar_events (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  content_id    uuid REFERENCES contents(id) ON DELETE CASCADE,
+  account_id    uuid NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  title         text NOT NULL,
+  event_date    timestamptz NOT NULL,               -- 计划时间
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------------
+-- 8) 初始数据：先放进你的两个账号 + 各自三个平台
+--    （之后你也可以在 App 里改名字/加减平台）
+-- ---------------------------------------------------------------------------
+INSERT INTO accounts (type, name, note) VALUES
+  ('WORK',     'Burwood Chinatown', 'WORK 账号'),
+  ('PERSONAL', 'My Local Life',     'PERSONAL 账号')
+ON CONFLICT DO NOTHING;
+
+-- 给两个账号各挂 小红书 / Instagram / TikTok
+INSERT INTO platforms (account_id, type) VALUES
+  ((SELECT id FROM accounts WHERE type = 'WORK'),     'xiaohongshu'),
+  ((SELECT id FROM accounts WHERE type = 'WORK'),     'instagram'),
+  ((SELECT id FROM accounts WHERE type = 'WORK'),     'tiktok'),
+  ((SELECT id FROM accounts WHERE type = 'PERSONAL'), 'xiaohongshu'),
+  ((SELECT id FROM accounts WHERE type = 'PERSONAL'), 'instagram'),
+  ((SELECT id FROM accounts WHERE type = 'PERSONAL'), 'tiktok')
+ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- 9) 行级安全（RLS）占位
+--    第一阶段先不开启细粒度权限（个人使用、单用户）。
+--    后续要做"多用户/只看到自己数据"时再回来配置。
+--    这里仅创建策略占位，确保结构完整、不阻塞开发。
+-- ---------------------------------------------------------------------------
+-- （本阶段留空，连接测试已通过即可继续。）

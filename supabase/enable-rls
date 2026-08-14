@@ -1,0 +1,43 @@
+-- ============================================================================
+-- Social Media HQ — 启用 RLS + authenticated 用户数据隔离（生产架构）
+-- 用法：粘贴到 Supabase SQL Editor 运行。
+-- 架构（非技术）：
+--   1) GRANT：给 authenticated（已登录）角色业务表的增删改查权限（数据库层授权）
+--   2) ENABLE RLS：给每张表开行级安全（加门禁）
+--   3) owner access 策略：登录用户只能访问 user_id = 自己 uid 的行
+--   4) 不给 anon 任何业务表权限（未登录只能访问公开数据，本项目暂无）
+-- ============================================================================
+
+-- 1) 数据库层授权：只给 authenticated，不给 anon
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
+-- 2) 开启 RLS
+ALTER TABLE accounts        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE platforms       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE contents        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tasks           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE materials       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE calendar_events ENABLE ROW LEVEL SECURITY;
+
+-- 3) 清理可能残留的旧 anon 策略
+DROP POLICY IF EXISTS "allow anon full access" ON accounts;
+DROP POLICY IF EXISTS "allow anon full access" ON platforms;
+DROP POLICY IF EXISTS "allow anon full access" ON contents;
+DROP POLICY IF EXISTS "allow anon full access" ON tasks;
+DROP POLICY IF EXISTS "allow anon full access" ON materials;
+DROP POLICY IF EXISTS "allow anon full access" ON calendar_events;
+
+-- 4) authenticated 用户只能访问自己的数据
+CREATE POLICY "owner access" ON accounts        FOR ALL TO authenticated
+  USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "owner access" ON platforms       FOR ALL TO authenticated
+  USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "owner access" ON contents        FOR ALL TO authenticated
+  USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "owner access" ON tasks           FOR ALL TO authenticated
+  USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "owner access" ON materials       FOR ALL TO authenticated
+  USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "owner access" ON calendar_events FOR ALL TO authenticated
+  USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
