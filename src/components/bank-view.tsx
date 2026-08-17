@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAccountFilter } from "@/components/account-filter-provider";
+import { useT } from "@/components/i18n-provider";
 import type { Account, Content } from "@/types/database";
 
 export function BankView() {
   const { filter } = useAccountFilter();
+  const { t } = useT();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [contents, setContents] = useState<Content[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,14 +40,12 @@ export function BankView() {
   return (
     <div className="rounded-xl border border-gray-200 bg-white">
       <div className="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-900">
-        Content Bank · {bank.length} 条
+        {t("bank.headerLabel", { count: bank.length })}
       </div>
       {loading ? (
-        <p className="px-4 py-6 text-sm text-gray-400">加载中…</p>
+        <p className="px-4 py-6 text-sm text-gray-400">{t("common.loading")}</p>
       ) : bank.length === 0 ? (
-        <p className="px-4 py-6 text-sm text-gray-400">
-          还没有沉淀内容。把内容状态推进到 Scheduled / Posted 后会自动出现在这里。
-        </p>
+        <p className="px-4 py-6 text-sm text-gray-400">{t("bank.empty")}</p>
       ) : (
         <ul className="divide-y divide-gray-100">
           {bank.map((c) => {
@@ -54,7 +54,7 @@ export function BankView() {
               <li key={c.id} className="px-4 py-3">
                 <p className="text-sm font-medium text-gray-900">{c.title}</p>
                 <p className="text-xs text-gray-400">
-                  {acc?.name} · {c.platform ?? "未定平台"} · {c.status}
+                  {acc?.name} · {c.platform ?? "—"} · {c.status}
                   {c.scheduled_for && ` · ${new Date(c.scheduled_for).toLocaleDateString()}`}
                 </p>
                 {c.body && (

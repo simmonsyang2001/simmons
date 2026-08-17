@@ -4,6 +4,12 @@ import { AccountSwitcher } from "@/components/account-switcher";
 import { TaskBoard } from "@/components/task-board";
 import { AccountFilterProvider } from "@/components/account-filter-provider";
 import { LogoutButton } from "@/components/logout-button";
+import { I18nProvider, useT } from "@/components/i18n-provider";
+
+function TasksTitle() {
+  const { t } = useT();
+  return <h2 className="text-xl font-semibold text-gray-900">{t("tasks.title")}</h2>;
+}
 
 export default async function TasksPage() {
   const supabase = await createServerClientForMiddleware();
@@ -13,17 +19,19 @@ export default async function TasksPage() {
   if (!user) redirect("/login");
 
   return (
-    <AccountFilterProvider>
-      <div className="min-h-screen bg-gray-50">
-        <AccountSwitcher email={user.email ?? ""} />
-        <main className="mx-auto max-w-5xl px-4 py-8">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900">Tasks</h2>
-            <LogoutButton />
-          </div>
-          <TaskBoard />
-        </main>
-      </div>
-    </AccountFilterProvider>
+    <I18nProvider>
+      <AccountFilterProvider>
+        <div className="min-h-screen bg-gray-50">
+          <AccountSwitcher email={user.email ?? ""} />
+          <main className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-8">
+            <div className="mb-6 flex items-center justify-between">
+              <TasksTitle />
+              <LogoutButton />
+            </div>
+            <TaskBoard />
+          </main>
+        </div>
+      </AccountFilterProvider>
+    </I18nProvider>
   );
 }

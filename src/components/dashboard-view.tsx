@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAccountFilter } from "@/components/account-filter-provider";
 import type { Account, Content, Task } from "@/types/database";
+import { useT } from "@/components/i18n-provider";
 
 interface Stat {
   label: string;
@@ -13,6 +14,7 @@ interface Stat {
 
 export function DashboardView() {
   const { filter } = useAccountFilter();
+  const { t } = useT();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [contents, setContents] = useState<Content[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -47,26 +49,26 @@ export function DashboardView() {
 
   const stats: Stat[] = [
     {
-      label: "进行中",
+      label: t("dashboard.statInProgress"),
       value: visibleContents.filter((c) =>
         ["editing", "copywriting", "preparation", "shooting", "research"].includes(c.status),
       ).length,
-      hint: "正在拍/剪/写",
+      hint: t("dashboard.statInProgressHint"),
     },
     {
-      label: "Waiting",
+      label: t("dashboard.statWaiting"),
       value: visibleTasks.filter((t) => t.status === "waiting").length,
-      hint: "等外部信息",
+      hint: t("dashboard.statWaitingHint"),
     },
     {
-      label: "已排期",
+      label: t("dashboard.statScheduled"),
       value: visibleContents.filter((c) => c.status === "scheduled").length,
-      hint: "等待发布",
+      hint: t("dashboard.statScheduledHint"),
     },
     {
-      label: "已发布",
+      label: t("dashboard.statPosted"),
       value: visibleContents.filter((c) => c.status === "posted").length,
-      hint: "完成",
+      hint: t("dashboard.statPostedHint"),
     },
   ];
 
@@ -93,27 +95,27 @@ export function DashboardView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* 统计卡片 */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-gray-200 bg-white p-4">
             <p className="text-xs text-gray-400">{s.label}</p>
-            <p className="mt-1 text-3xl font-semibold text-gray-900">{s.value}</p>
+            <p className="mt-1 text-2xl font-semibold text-gray-900 sm:text-3xl">{s.value}</p>
             <p className="mt-1 text-xs text-gray-400">{s.hint}</p>
           </div>
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-2">
         {/* 即将发布 */}
         <div className="rounded-xl border border-gray-200 bg-white">
           <div className="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-900">
-            7 天内即将发布 · {upcoming.length}
+            {t("dashboard.upcomingTitle")} · {upcoming.length}
           </div>
           {upcoming.length === 0 ? (
             <p className="px-4 py-6 text-sm text-gray-400">
-              这周没有排期。去 Calendar 给内容排个时间吧。
+              {t("dashboard.upcomingEmpty")}
             </p>
           ) : (
             <ul className="divide-y divide-gray-100">
@@ -140,21 +142,21 @@ export function DashboardView() {
         {/* Waiting 任务（你最在意的） */}
         <div className="rounded-xl border border-amber-200 bg-amber-50/30">
           <div className="border-b border-amber-200 px-4 py-3 text-sm font-semibold text-gray-900">
-            ⚠️ Waiting 任务 · {waitingTasks.length}
+            {t("dashboard.waitingTitle")} · {waitingTasks.length}
             <span className="ml-2 text-xs font-normal text-gray-500">
-              在等商家 / 主管 / 素材
+              {t("dashboard.waitingHint")}
             </span>
           </div>
           {waitingTasks.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-gray-400">没有等待中的任务</p>
+            <p className="px-4 py-6 text-sm text-gray-400">{t("dashboard.waitingEmpty")}</p>
           ) : (
             <ul className="divide-y divide-amber-100">
-              {waitingTasks.map((t) => (
-                <li key={t.id} className="px-4 py-3">
-                  <p className="text-sm font-medium text-gray-900">{t.title}</p>
-                  {t.waiting_reason && (
+              {waitingTasks.map((task) => (
+                <li key={task.id} className="px-4 py-3">
+                  <p className="text-sm font-medium text-gray-900">{task.title}</p>
+                  {task.waiting_reason && (
                     <p className="mt-1 rounded bg-amber-100 px-2 py-1 text-xs text-amber-800">
-                      等待原因：{t.waiting_reason}
+                      {t("dashboard.waitingReason")}：{task.waiting_reason}
                     </p>
                   )}
                 </li>

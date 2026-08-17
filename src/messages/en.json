@@ -1,0 +1,131 @@
+{
+  "common": {
+    "appName": "Social Media HQ",
+    "add": "Add",
+    "adding": "Adding…",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete?",
+    "loading": "Loading…",
+    "empty": "No data",
+    "logout": "Log out"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "content": "Content",
+    "tasks": "Tasks",
+    "materials": "Materials",
+    "calendar": "Calendar",
+    "bank": "Bank",
+    "trends": "Trends"
+  },
+  "filter": {
+    "all": "All Accounts",
+    "work": "Work",
+    "personal": "Personal"
+  },
+  "login": {
+    "title": "Social Media HQ",
+    "subtitle": "Sign in to manage your content",
+    "email": "Email",
+    "password": "Password",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "••••••••",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "error": "Sign-in failed: wrong email or password"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "statInProgress": "In progress",
+    "statInProgressHint": "Shooting/editing/writing",
+    "statWaiting": "Waiting",
+    "statWaitingHint": "Waiting on others",
+    "statScheduled": "Scheduled",
+    "statScheduledHint": "To be posted",
+    "statPosted": "Posted",
+    "statPostedHint": "Done",
+    "upcomingTitle": "Upcoming in 7 days",
+    "upcomingEmpty": "No schedule this week. Head to Calendar to plan some.",
+    "waitingTitle": "⚠️ Waiting tasks",
+    "waitingHint": "Waiting on brands / managers / assets",
+    "waitingEmpty": "No waiting tasks",
+    "waitingReason": "Waiting on"
+  },
+  "content": {
+    "title": "Content",
+    "addTitle": "Add content",
+    "titlePlaceholder": "Content title / topic",
+    "selectAccount": "Select account…",
+    "empty": "No content yet. Add one above.",
+    "countLabel": "Content list",
+    "advanceTo": "Advance to",
+    "edit": "Edit",
+    "editTitlePlaceholder": "Title",
+    "deleteConfirm": "Delete this content? Related tasks will not be deleted.",
+    "status": {
+      "idea": "Idea",
+      "planned": "Planned",
+      "research": "Research",
+      "preparation": "Preparation",
+      "shooting": "Shooting",
+      "editing": "Editing",
+      "copywriting": "Copywriting",
+      "review": "Review",
+      "scheduled": "Scheduled",
+      "posted": "Posted"
+    }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "addTitle": "Add task",
+    "titlePlaceholder": "Task title",
+    "linkContent": "Link content (optional)",
+    "related": "↳ Linked",
+    "waitingReasonPlaceholder": "Waiting on: brand / manager / assets / others?",
+    "waitingReasonLabel": "Waiting on",
+    "relatedContent": "Linked content",
+    "empty": "Empty",
+    "groups": {
+      "todo": { "label": "To Do", "hint": "I haven't started" },
+      "in_progress": { "label": "In Progress", "hint": "Working on it" },
+      "waiting": { "label": "Waiting", "hint": "Waiting on external info (brand / manager / assets)" },
+      "review": { "label": "Review", "hint": "Pending review" },
+      "done": { "label": "Done", "hint": "Completed" }
+    }
+  },
+  "materials": {
+    "title": "Materials",
+    "contentList": "Content",
+    "noContent": "No content yet",
+    "selectToStart": "Pick a content on the left to manage materials",
+    "addPlaceholder": "Add material (e.g. camera, brand assets, cover image…)",
+    "noMaterials": "No materials yet. Add one above."
+  },
+  "calendar": {
+    "title": "Calendar",
+    "unscheduled": "Unscheduled",
+    "allScheduled": "All scheduled",
+    "scheduleToday": "Schedule today"
+  },
+  "bank": {
+    "title": "Content Bank",
+    "headerLabel": "Content Bank · {count}",
+    "empty": "No archived content yet. Move content to Scheduled / Posted to see it here."
+  },
+  "trends": {
+    "title": "Trends & Inspiration",
+    "addTitle": "Save inspiration",
+    "header": "Save inspiration",
+    "titlePlaceholder": "Inspiration title (e.g. viral cover formula)",
+    "urlPlaceholder": "URL (optional)",
+    "notePlaceholder": "Notes / ideas / use cases",
+    "submit": "Add to inspiration",
+    "empty": "No saved items yet. Add one above.",
+    "countLabel": "Inspiration · {count}",
+    "accountType": "For account"
+  }
+}

@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAccountFilter } from "@/components/account-filter-provider";
+import { useT } from "@/components/i18n-provider";
 import type { Account, Content, Material } from "@/types/database";
 
 export function MaterialsBoard() {
   const { filter } = useAccountFilter();
+  const { t } = useT();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [contents, setContents] = useState<Content[]>([]);
   const [materials, setMaterials] = useState<Material[]>([]);
@@ -75,18 +77,18 @@ export function MaterialsBoard() {
     load();
   }
 
-  if (loading) return <p className="text-sm text-gray-400">加载中…</p>;
+  if (loading) return <p className="text-sm text-gray-400">{t("common.loading")}</p>;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-3">
       {/* 左侧：内容列表 */}
       <div className="rounded-xl border border-gray-200 bg-white">
         <div className="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-900">
-          内容（{filter}）· {visibleContents.length} 条
+          {t("materials.contentList")}（{filter}）· {visibleContents.length}
         </div>
         <ul className="max-h-[60vh] divide-y divide-gray-100 overflow-y-auto">
           {visibleContents.length === 0 ? (
-            <li className="px-4 py-3 text-xs text-gray-400">还没有内容</li>
+            <li className="px-4 py-3 text-xs text-gray-400">{t("materials.noContent")}</li>
           ) : (
             visibleContents.map((c) => {
               const itemsHere = materials.filter((m) => m.content_id === c.id);
@@ -119,32 +121,32 @@ export function MaterialsBoard() {
       <div className="rounded-xl border border-gray-200 bg-white lg:col-span-2">
         <div className="border-b border-gray-100 px-4 py-3">
           <p className="text-sm font-semibold text-gray-900">
-            {active ? `素材清单：${active.title}` : "选择一条内容"}
+            {active ? `${t("materials.title")}：${active.title}` : t("materials.selectToStart")}
           </p>
         </div>
 
         {active && (
-          <form onSubmit={addItem} className="flex gap-2 border-b border-gray-100 px-4 py-3">
+          <form onSubmit={addItem} className="flex flex-col gap-2 border-b border-gray-100 px-4 py-3 sm:flex-row">
             <input
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
-              placeholder="新增素材项（如：拍摄设备、商家素材、封面图…）"
-              className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-900"
+              placeholder={t("materials.addPlaceholder")}
+              className="flex-1 rounded-lg border border-gray-300 px-3 py-2.5 text-sm outline-none focus:border-gray-900"
             />
             <button
               type="submit"
-              className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+              className="rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 sm:w-auto"
             >
-              添加
+              {t("common.add")}
             </button>
           </form>
         )}
 
         <ul className="divide-y divide-gray-100">
           {!active ? (
-            <li className="px-4 py-3 text-sm text-gray-400">左边选一条内容，开始管理素材</li>
+            <li className="px-4 py-3 text-sm text-gray-400">{t("materials.selectToStart")}</li>
           ) : items.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-gray-400">还没有素材，上面添加一项</li>
+            <li className="px-4 py-3 text-sm text-gray-400">{t("materials.noMaterials")}</li>
           ) : (
             items.map((m) => (
               <li key={m.id} className="flex items-center justify-between px-4 py-2.5">
@@ -163,7 +165,7 @@ export function MaterialsBoard() {
                   onClick={() => remove(m.id)}
                   className="text-xs text-gray-400 hover:text-red-600"
                 >
-                  删除
+                  {t("common.delete")}
                 </button>
               </li>
             ))

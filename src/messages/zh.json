@@ -1,0 +1,131 @@
+{
+  "common": {
+    "appName": "Social Media HQ",
+    "add": "添加",
+    "adding": "添加中…",
+    "save": "保存",
+    "saving": "保存中…",
+    "cancel": "取消",
+    "edit": "编辑",
+    "delete": "删除",
+    "confirmDelete": "确认删除？",
+    "loading": "加载中…",
+    "empty": "暂无数据",
+    "logout": "退出登录"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "content": "Content",
+    "tasks": "Tasks",
+    "materials": "Materials",
+    "calendar": "Calendar",
+    "bank": "Bank",
+    "trends": "Trends"
+  },
+  "filter": {
+    "all": "All Accounts",
+    "work": "Work",
+    "personal": "Personal"
+  },
+  "login": {
+    "title": "Social Media HQ",
+    "subtitle": "登录以管理你的内容",
+    "email": "邮箱",
+    "password": "密码",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "••••••••",
+    "submit": "登录",
+    "submitting": "登录中…",
+    "error": "登录失败：邮箱或密码不正确"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "statInProgress": "进行中",
+    "statInProgressHint": "正在拍/剪/写",
+    "statWaiting": "Waiting",
+    "statWaitingHint": "等外部信息",
+    "statScheduled": "已排期",
+    "statScheduledHint": "等待发布",
+    "statPosted": "已发布",
+    "statPostedHint": "完成",
+    "upcomingTitle": "7 天内即将发布",
+    "upcomingEmpty": "这周没有排期。去 Calendar 给内容排个时间吧。",
+    "waitingTitle": "⚠️ Waiting 任务",
+    "waitingHint": "在等商家 / 主管 / 素材",
+    "waitingEmpty": "没有等待中的任务",
+    "waitingReason": "等待原因"
+  },
+  "content": {
+    "title": "Content",
+    "addTitle": "新增内容",
+    "titlePlaceholder": "内容标题 / 主题",
+    "selectAccount": "选择账号…",
+    "empty": "还没有内容，上面添加一条吧。",
+    "countLabel": "内容列表",
+    "advanceTo": "推进到",
+    "edit": "编辑",
+    "editTitlePlaceholder": "标题",
+    "deleteConfirm": "确认删除这条内容？关联的任务不会被删除。",
+    "status": {
+      "idea": "Idea",
+      "planned": "Planned",
+      "research": "Research",
+      "preparation": "Preparation",
+      "shooting": "Shooting",
+      "editing": "Editing",
+      "copywriting": "Copywriting",
+      "review": "Review",
+      "scheduled": "Scheduled",
+      "posted": "Posted"
+    }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "addTitle": "新增任务",
+    "titlePlaceholder": "任务标题",
+    "linkContent": "关联内容（可选）",
+    "related": "↳ 关联",
+    "waitingReasonPlaceholder": "等待原因：在等商家 / 主管 / 素材 / 其他外部信息？",
+    "waitingReasonLabel": "等待原因",
+    "relatedContent": "关联内容",
+    "empty": "空",
+    "groups": {
+      "todo": { "label": "To Do", "hint": "我还没做" },
+      "in_progress": { "label": "In Progress", "hint": "正在进行" },
+      "waiting": { "label": "Waiting", "hint": "在等外部信息（商家/主管/素材）" },
+      "review": { "label": "Review", "hint": "待审核" },
+      "done": { "label": "Done", "hint": "已完成" }
+    }
+  },
+  "materials": {
+    "title": "Materials",
+    "contentList": "内容",
+    "noContent": "还没有内容",
+    "selectToStart": "左边选一条内容，开始管理素材",
+    "addPlaceholder": "新增素材项（如：拍摄设备、商家素材、封面图…）",
+    "noMaterials": "还没有素材，上面添加一项"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "unscheduled": "未排期",
+    "allScheduled": "全部都已排期",
+    "scheduleToday": "排到今天"
+  },
+  "bank": {
+    "title": "Content Bank",
+    "headerLabel": "Content Bank · {count} 条",
+    "empty": "还没有沉淀内容。把内容状态推进到 Scheduled / Posted 后会自动出现在这里。"
+  },
+  "trends": {
+    "title": "Trends & Inspiration",
+    "addTitle": "收藏灵感",
+    "header": "收藏灵感",
+    "titlePlaceholder": "灵感标题（如：小红书爆款封面套路）",
+    "urlPlaceholder": "链接（可选）",
+    "notePlaceholder": "备注 / 想法 / 适用场景",
+    "submit": "添加到灵感库",
+    "empty": "还没有收藏，上面添加一条",
+    "countLabel": "灵感库 · {count} 条",
+    "accountType": "适用账号"
+  }
+}

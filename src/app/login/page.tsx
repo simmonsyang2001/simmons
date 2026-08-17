@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useT, LanguageSwitcher } from "@/components/i18n-provider";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +23,7 @@ export default function LoginPage() {
 
     setLoading(false);
     if (error) {
-      setError("登录失败：邮箱或密码不正确");
+      setError(t("login.error"));
       return;
     }
     router.push("/");
@@ -31,30 +33,33 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm">
-        <h1 className="mb-1 text-2xl font-semibold text-gray-900">Social Media HQ</h1>
-        <p className="mb-6 text-sm text-gray-500">登录以管理你的内容</p>
+        <div className="mb-4 flex justify-end">
+          <LanguageSwitcher />
+        </div>
+        <h1 className="mb-1 text-2xl font-semibold text-gray-900">{t("login.title")}</h1>
+        <p className="mb-6 text-sm text-gray-500">{t("login.subtitle")}</p>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">邮箱</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">{t("login.email")}</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-900"
-              placeholder="you@example.com"
+              placeholder={t("login.emailPlaceholder")}
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">密码</label>
+            <label className="mb-1 block text-sm font-medium text-gray-700">{t("login.password")}</label>
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-900"
-              placeholder="••••••••"
+              placeholder={t("login.passwordPlaceholder")}
             />
           </div>
 
@@ -65,7 +70,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full rounded-lg bg-gray-900 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
           >
-            {loading ? "登录中…" : "登录"}
+            {loading ? t("login.submitting") : t("login.submit")}
           </button>
         </form>
       </div>

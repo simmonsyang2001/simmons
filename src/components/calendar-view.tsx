@@ -3,23 +3,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAccountFilter } from "@/components/account-filter-provider";
+import { useT } from "@/components/i18n-provider";
 import type { Account, Content } from "@/types/database";
 
-const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
+const WEEKDAYS_ZH = ["一", "二", "三", "四", "五", "六", "日"];
+const WEEKDAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function CalendarView() {
   const { filter } = useAccountFilter();
+  const { t, locale } = useT();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [contents, setContents] = useState<Content[]>([]);
   const [loading, setLoading] = useState(true);
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth()); // 0-11
-
-  const targetAccountIds =
-    filter === "ALL"
-      ? []
-      : (() => null)();
 
   async function load() {
     setLoading(true);
@@ -63,7 +62,6 @@ export function CalendarView() {
   // 月历网格
   const grid = useMemo(() => {
     const first = new Date(year, month, 1);
-    // 周一为一周第一天
     const firstWeekday = (first.getDay() + 6) % 7;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const cells: { date: number | null; key: string | null }[] = [];
@@ -90,11 +88,14 @@ export function CalendarView() {
     load();
   }
 
-  const monthLabel = `${year} 年 ${month + 1} 月`;
+  const weekdays = locale === "en" ? WEEKDAYS_EN : WEEKDAYS_ZH;
+  const monthLabel = locale === "en"
+    ? `${MONTHS_EN[month]} ${year}`
+    : `${year} 年 ${month + 1} 月`;
   const unscheduled = visible.filter((c) => !c.scheduled_for);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* 日历 */}
       <div className="rounded-xl border border-gray-200 bg-white">
         <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
@@ -107,7 +108,7 @@ export function CalendarView() {
           </button>
         </div>
         <div className="grid grid-cols-7 border-b border-gray-100 text-center text-xs font-medium text-gray-400">
-          {WEEKDAYS.map((w) => (
+          {weekdays.map((w) => (
             <div key={w} className="py-2">{w}</div>
           ))}
         </div>
@@ -121,21 +122,21 @@ export function CalendarView() {
                 return (
                   <div
                     key={i}
-                    className={`min-h-20 border-b border-r border-gray-50 p-1.5 text-xs ${
+                    className={`min-h-16 sm:min-h-20 border-b border-r border-gray-50 p-1 text-xs ${
                       cell.date ? "" : "bg-gray-50"
                     }`}
                   >
                     {cell.date && (
                       <>
                         <div className="text-gray-400">{cell.date}</div>
-                        <ul className="mt-1 space-y-0.5">
-                          {items.slice(0, 2).map((c) => (
-                            <li key={c.id} className="truncate rounded bg-gray-100 px-1">
+                        <ul className="mt-0.5 space-y-0.5">
+                          {items.slice(0, 1).map((c) => (
+                            <li key={c.id} className="hidden truncate rounded bg-gray-100 px-1 sm:block">
                               {c.title}
                             </li>
                           ))}
-                          {items.length > 2 && (
-                            <li className="text-gray-400">+{items.length - 2}</li>
+                          {items.length > 1 && (
+                            <li className="text-gray-400">+{items.length - 1}</li>
                           )}
                         </ul>
                       </>
@@ -149,10 +150,10 @@ export function CalendarView() {
       {/* 未排期内容 */}
       <div className="rounded-xl border border-gray-200 bg-white">
         <div className="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-900">
-          未排期（{unscheduled.length}）
+          {t("calendar.unscheduled")}（{unscheduled.length}）
         </div>
         {unscheduled.length === 0 ? (
-          <p className="px-4 py-3 text-sm text-gray-400">全部都已排期</p>
+          <p className="px-4 py-3 text-sm text-gray-400">{t("calendar.allScheduled")}</p>
         ) : (
           <ul className="divide-y divide-gray-100">
             {unscheduled.map((c) => (
@@ -165,7 +166,7 @@ export function CalendarView() {
                   onClick={() => scheduleToday(c)}
                   className="rounded bg-gray-900 px-2 py-1 text-xs font-medium text-white hover:bg-gray-800"
                 >
-                  排到今天
+                  {t("calendar.scheduleToday")}
                 </button>
               </li>
             ))}
